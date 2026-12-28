@@ -1,0 +1,59 @@
+# Everything that changes from shop to shop is in this file.
+# The three shops are made up and run on this computer (see demo_shop/).
+
+home_currency = "USD"
+my_prices = "my_prices.csv"      # your products and your prices
+matches = "matches.csv"          # matches you decided yourself
+database = "output/prices.db"    # every price that was ever read
+report = "output/price-report.xlsx"
+
+[rules]
+drop_percent = 5        # a fall of this much or more goes on the first sheet
+hold_percent = 50       # a bigger jump than this is held back until a second check agrees
+same_percent = 1        # prices this close count as the same
+expected_percent = 60   # fewer products than this share of last time: the shop was only partly read
+
+[crawl]
+delay_seconds = 1       # wait between pages; never less than 1 second for a site on the internet
+max_pages = 200         # stop after this many pages per shop
+user_agent = "price-tracker-sample/1.0"
+
+# What one unit is worth in the home currency. Sample rates: type in the ones you use.
+[rates]
+EUR = 1.10
+GBP = 1.30
+
+# Shop 1: product cards spread over several pages.
+[[shops]]
+name = "Northside Demo"
+start_url = "http://127.0.0.1:8765/northside/"
+currency = "USD"
+decimal_mark = "."
+[shops.fields]
+item = "article.card"
+name = "h2 a::text"
+price = ".price .now::text"
+stock = ".stock::text"
+barcode = "::attr(data-ean)"
+link = "h2 a::attr(href)"
+next = "a.next::attr(href)"
+
+# Shop 2: one long table, euro prices with a decimal comma, no barcodes.
+[[shops]]
+name = "Europa Demo"
+start_url = "http://127.0.0.1:8765/europa/preisliste"
+currency = "EUR"
+decimal_mark = ","
+[shops.fields]
+item = "table#preise tr.artikel"
+name = "td:nth-child(1)::text"
+price = "td:nth-child(2)::text"
+stock = "td:nth-child(3)::text"
+
+# Shop 3: the list only has links. The price is on each product's own page,
+# inside the product data (JSON-LD) that shops publish for search engines.
+[[shops]]
+name = "Mill Lane Demo"
+start_url = "http://127.0.0.1:8765/mill-lane/"
+currency = "GBP"
+product_pages = "ul.range a::attr(href)"
